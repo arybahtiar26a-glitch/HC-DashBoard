@@ -405,7 +405,7 @@ function renderPage(page) {
 
   if (page === "ringkasan") {
     titleEl.textContent = "Selamat datang, Tim HR 👋";
-    subEl.textContent = `Gambaran SDM Uni HC · ${divisiTag} (${state.periodeLabel}).`;
+    subEl.textContent = `Gambaran HC Dalam Satu Tempat · ${divisiTag} (${state.periodeLabel}).`;
     const pipeTop = state.pipeline.slice(0, 4);
     const maxPipe = Math.max(...pipeTop.map((p) => p.jumlah), 1);
     const infoPosParts = state.ringkasanKpi.infoPosisi.split(" ");
