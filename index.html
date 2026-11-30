@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>People Analytics Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar Kiri -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-text">
+            <span class="brand-sub">PEOPLE ANALYTICS</span>
+          </div>
+        </div>
+
+        <div class="menu-label">MENU UTAMA</div>
+        <nav class="nav-list">
+          <button class="nav-btn active" data-page="ringkasan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span>Ringkasan</span>
+          </button>
+
+          <button class="nav-btn" data-page="kinerja">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+            <span>Kinerja Karyawan</span>
+          </button>
+
+          <button class="nav-btn" data-page="rekrutmen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Rekrutmen</span>
+          </button>
+
+          <button class="nav-btn" data-page="absensi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Absensi &amp; Cuti</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" id="exportExcelBtn" class="export-btn" title="Unduh file Excel dengan pembaruan status cuti">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Unduh Hasil .xlsx</span>
+        </button>
+
+        <label for="excelInput" class="upload-trigger" title="Pilih file Excel manual jika diperlukan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Ganti File .xlsx</span>
+        </label>
+        <input type="file" id="excelInput" accept=".xlsx, .xls" hidden />
+
+        <div class="workspace-card">
+          <div class="workspace-avatar">HR</div>
+          <div class="workspace-info">
+            <div class="workspace-title">Tim Human Capital</div>
+            <div class="workspace-sub">Create By Ary Bahtiar </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="main">
+      <header class="page-header">
+        <div>
+          <div class="eyebrow">PEOPLE ANALYTICS / DASHBOARD</div>
+          <h1 id="pageTitle">Selamat datang, Tim HR 👋</h1>
+          <p class="page-subtitle" id="pageSubtitle">Pantau gambaran HC dalam satu tempat.</p>
+        </div>
+
+        <div class="header-badges">
+          <div class="filter-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+            <select id="divisionSelect" aria-label="Filter Divisi">
+              <option value="ALL">Semua Divisi</option>
+            </select>
+          </div>
+
+          <div class="filter-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <select id="periodSelect" aria-label="Filter Periode">
+              <option value="2025-06">Juni 2025</option>
+            </select>
+          </div>
+
+          <div class="pill-status" id="statusBadge">• Memuat data_hr.xlsx...</div>
+        </div>
+      </header>
+
+      <!-- Wadah Konten Dinamis -->
+      <div id="pageContainer"></div>
+
+      <footer class="page-footer">
+        © 2025 Terhubung otomatis dengan data_hr.xlsx
+      </footer>
+    </main>
+  </div>
+
+  <!-- Modal Profil Karyawan -->
+  <div class="modal-backdrop" id="employeeModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="list-left" id="modalHeaderInfo"></div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Tutup">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Notifikasi Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
